@@ -325,6 +325,12 @@
                 const emergencyPlumbingContentTable = "emergencyPlumbingContentTable";
                 const promotionContentTable = "promotionContentTable";
 
+                // Local runs talk to the dev backend; the dev app must allow the local origin in Cors__Origins.
+                const isLocal = ["localhost", "127.0.0.1"].indexOf(window.location.hostname) !== -1;
+                const estimateUrl = (isLocal
+                    ? "https://aquadrainservice-dev.azurewebsites.net"
+                    : "https://aquadrainservice-prod.azurewebsites.net") + "/api/estimate";
+
                 const navItems = [
                     { ids: ["drainHeader", "subDrainHeader"], log: "drainHeader", content: drainContentTable },
                     { ids: ["waterServiceHeader", "subWaterServiceHeader"], log: "waterServiceHeader", content: waterServiceContentTable },
@@ -451,8 +457,9 @@
 
                         $.ajax({
                             type: "POST",
-                            url: "https://aquadrainservice.azurewebsites.net/api/estimate",
-                            data: { "name": $("#name").val(), "phone": $("#phone").val(), "email": $("#email").val(), "comments": $("#comments").val() },
+                            url: estimateUrl,
+                            contentType: "application/json",
+                            data: JSON.stringify({ "name": $("#name").val(), "phone": $("#phone").val(), "email": $("#email").val(), "comments": $("#comments").val() }),
                             crossDomain: true,
                             success: function (msg) {
                                 if (msg.success) {
@@ -484,7 +491,7 @@
 
                 $.ajax({
                     type: "GET",
-                    url: "https://aquadrainservice.azurewebsites.net/api/estimate",
+                    url: estimateUrl,
                     crossDomain: true,
                     success: function (msg) {
                         console.log("PING message received")
