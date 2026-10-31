@@ -16,7 +16,6 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="css/site.css" rel="stylesheet" type="text/css">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
     <link rel="shortcut icon" href="./favicon.png">
     <meta name="description" content="Plumbing service in Greater Toronto Area - Drain Repairs, Slow Drain, Water Lines/Pipes fix, Ware Leaks removal, Emergency Plumbing"/>
     <meta name="keywords" content="plumbing service" />
@@ -314,9 +313,8 @@
     </footer>
 
     <script>
-        $(document)
-            .ready(function () {
-                // Add smooth scrolling to all links in navbar + footer link
+            document.addEventListener("DOMContentLoaded", function () {
+                const byId = function (id) { return document.getElementById(id); };
 
                 const main = "mainContentTable";
                 const drainContentTable = "drainContentTable";
@@ -345,27 +343,31 @@
                         showContentTable(item.content)
                     }
 
-                    $("#" + item.ids.join(", #"))
-                        .attr({ role: "button", tabindex: 0 })
-                        .click(open)
-                        .keydown(function (e) {
+                    item.ids.forEach(function (id) {
+                        const el = byId(id);
+                        el.setAttribute("role", "button");
+                        el.setAttribute("tabindex", "0");
+                        el.addEventListener("click", open);
+                        el.addEventListener("keydown", function (e) {
                             if (e.key === "Enter" || e.key === " ") {
                                 e.preventDefault();
                                 open();
                             }
                         });
+                    });
                 });
 
-                $("#currentYear").text(new Date().getFullYear());
+                byId("currentYear").textContent = new Date().getFullYear();
 
-                $("#xHeadersMenu").hide();
-                $("#hamburgerIcon").click(function () {
-                    $("#xHeadersMenu").toggle(300);
+                const headersMenu = byId("xHeadersMenu");
+                headersMenu.style.display = "none";
+                byId("hamburgerIcon").addEventListener("click", function () {
+                    headersMenu.style.display = headersMenu.style.display === "none" ? "" : "none";
                 });
 
-                $(document).click(function (e) {
-                    if ($(e.target)[0].id != "hamburgerIcon") {
-                        $("#xHeadersMenu").hide(300);
+                document.addEventListener("click", function (e) {
+                    if (e.target.id != "hamburgerIcon") {
+                        headersMenu.style.display = "none";
                     }
                 });
 
@@ -402,13 +404,12 @@
                     }
                 ];
 
-                allChapters.forEach(function (elementName) {
-                    $("#" + elementName.contentName).hide();
+                allChapters.forEach(function (chapter) {
+                    byId(chapter.contentName).style.display = "none";
                 })
 
                 processHashChange();
 
-                // for ie support :(
                 function findDescriptionByChapter(array, predicate) {
                     for (let i = 0; i < array.length; i++) {
                         let el = array[i];
@@ -438,71 +439,79 @@
 
                     window.location.hash = chapterDescription.pageHash;
 
-                    allChapters.forEach(function (elementName) {
-                        $("#" + elementName.contentName).hide();
+                    allChapters.forEach(function (chapter) {
+                        byId(chapter.contentName).style.display = "none";
                     })
 
-                    $("#" + chapterName).show();
+                    byId(chapterName).style.display = "";
 
-                    $("#background").attr('src', 'images/' + chapterDescription.background);
+                    byId("background").setAttribute("src", "images/" + chapterDescription.background);
                 }
 
-                $('form')
-                    .submit(function (event) {
-                        event.preventDefault();
+                const sendButton = byId("btnSubmit");
 
-                        $(function () {
-                            $("#btnSubmit").prop("disabled", true);
-                        });
+                byId("formComment").addEventListener("submit", function (event) {
+                    event.preventDefault();
 
-                        $.ajax({
-                            type: "POST",
-                            url: estimateUrl,
-                            contentType: "application/json",
-                            data: JSON.stringify({ "name": $("#name").val(), "phone": $("#phone").val(), "email": $("#email").val(), "comments": $("#comments").val() }),
-                            crossDomain: true,
-                            success: function (msg) {
-                                if (msg.success) {
-                                    $('#formComment').trigger('reset');
-                                    alert("Message has been sent. We will contact you soon!");
-                                } else {
-                                    var errors = msg.errors || [];
-                                    if (msg.internalError) {
-                                        console.log(msg.internalError + " " + errors.join(";"));
-                                        alert("Internal Error. Please use contact@aquadrain.org to contact us.");
-                                    }
-                                    else {
-                                        alert(errors.length ? errors.join("\n") : "Not all fields are filled. Please try again");
-                                    }
-                                }
+                    sendButton.disabled = true;
 
-                                console.log("receive success");
-                            },
-                            error: function (msg) {
-                                alert("Internal Error. Please use contact@aquadrain.org to contact us.");
-                                console.log("receive error");
-                            },
-                            complete: function (msg) {
-                                $("#btnSubmit").prop("disabled", false);
-                                console.log("receive complete");
+                    fetch(estimateUrl, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            name: byId("name").value,
+                            phone: byId("phone").value,
+                            email: byId("email").value,
+                            comments: byId("comments").value
+                        })
+                    })
+                        .then(function (response) {
+                            if (!response.ok) {
+                                throw new Error("HTTP " + response.status);
                             }
-                        });
-                    });
+                            return response.json();
+                        })
+                        .then(function (msg) {
+                            if (msg.success) {
+                                byId("formComment").reset();
+                                alert("Message has been sent. We will contact you soon!");
+                            } else {
+                                var errors = msg.errors || [];
+                                if (msg.internalError) {
+                                    console.log(msg.internalError + " " + errors.join(";"));
+                                    alert("Internal Error. Please use contact@aquadrain.org to contact us.");
+                                }
+                                else {
+                                    alert(errors.length ? errors.join("\n") : "Not all fields are filled. Please try again");
+                                }
+                            }
 
-                $.ajax({
-                    type: "GET",
-                    url: estimateUrl,
-                    crossDomain: true,
-                    success: function (msg) {
-                        console.log("PING message received")
-                    },
-                    error: function (msg) {
-                        console.log("PING receive error");
-                    },
-                    complete: function (msg) {
-                        console.log("PING receive complete");
-                    }
+                            console.log("receive success");
+                        }, function () {
+                            alert("Internal Error. Please use contact@aquadrain.org to contact us.");
+                            console.log("receive error");
+                        })
+                        .finally(function () {
+                            sendButton.disabled = false;
+                            console.log("receive complete");
+                        });
                 });
+
+                fetch(estimateUrl)
+                    .then(function (response) {
+                        if (!response.ok) {
+                            throw new Error("HTTP " + response.status);
+                        }
+                        return response.json();
+                    })
+                    .then(function () {
+                        console.log("PING message received")
+                    }, function () {
+                        console.log("PING receive error");
+                    })
+                    .finally(function () {
+                        console.log("PING receive complete");
+                    });
             })
     </script>
 
