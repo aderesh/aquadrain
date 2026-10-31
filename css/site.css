@@ -37,6 +37,8 @@ h1 {
 html {
     position: relative;
     min-height: 100%;
+    /* Keep the width constant so the header doesn't jump when a section needs a scrollbar. */
+    scrollbar-gutter: stable;
 }
 
 #headersTable{
