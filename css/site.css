@@ -1,6 +1,4 @@
-﻿@import url('https://fonts.googleapis.com/css?family=Exo+2');
-
-a {
+﻿a {
     text-decoration:none;
     color: #22A9AF;
 }
@@ -22,6 +20,25 @@ body {
 h1 {
     font-size: 110%;
     display: block;
+}
+
+.navLabel {
+    font-size: 110%;
+    margin: 0.67em 0;
+}
+
+#formMessage {
+    margin: 10px 0;
+    font-weight: bold;
+    white-space: pre-line;
+}
+
+#formMessage.formMessageSuccess {
+    color: #22A9AF;
+}
+
+#formMessage.formMessageError {
+    color: #f4511e;
 }
 
 #headerPanel {
@@ -105,6 +122,7 @@ td#phoneCell {
     bottom: 0;
 }
 
+.backgroundFiller h1,
 .backgroundFiller div {
     display: flex;
     margin: 0 auto;
@@ -117,9 +135,9 @@ td#phoneCell {
     max-width: 900px;
 }
 
-.backgroundFiller div div{
+.backgroundFiller h1 span {
     font-family: 'Exo 2 Black', sans-serif;
-    font-weight: bolder;
+    font-weight: bold;
     font-size: 6vw;
     color: #f4511e;
     margin: 0 5px;
@@ -127,6 +145,7 @@ td#phoneCell {
 
 @media screen and (max-width: 600px)
 {
+    .backgroundFiller h1,
     .backgroundFiller div {
         flex-direction: column;
     }
@@ -134,7 +153,7 @@ td#phoneCell {
 
 @media screen and (min-width: 1020px)
 {
-    .backgroundFiller div div {
+    .backgroundFiller h1 span {
         font-size: 60px;
     }
 }
@@ -207,7 +226,7 @@ td#phoneCell {
 }
 
 #content {
-    padding-bottom: 50px;
+    padding-bottom: 70px;
     padding-top: 10px;
     padding-left: 10px;
     padding-right: 10px;
