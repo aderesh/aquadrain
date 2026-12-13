@@ -2,14 +2,35 @@
 <html lang="en">
 
 <head>
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-120009671-1"></script>
+    <!-- Google Analytics 4: prod and local-dev properties; any other host sends nothing. -->
     <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
+        (function () {
+            var ids = {
+                "aquadrain.org": "G-N4JLPN6W4Y",
+                "www.aquadrain.org": "G-N4JLPN6W4Y",
+                "localhost": "G-V6M1LG0SDQ",
+                "127.0.0.1": "G-V6M1LG0SDQ"
+            };
+            var host = window.location.hostname;
+            var id = Object.prototype.hasOwnProperty.call(ids, host) ? ids[host] : null;
 
-        gtag('config', 'UA-120009671-1');
+            if (!id) {
+                window.gtag = function () { };
+                return;
+            }
+
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () { dataLayer.push(arguments); };
+
+            var script = document.createElement("script");
+            script.async = true;
+            script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+            document.head.appendChild(script);
+
+            gtag("js", new Date());
+            // Sections switch by URL hash, so the page script sends the page views itself.
+            gtag("config", id, { send_page_view: false });
+        })();
     </script>
 
     <title>Aqua Drain and Waterworks | Plumbing Services in Toronto, Etobicoke, North York</title>
@@ -363,6 +384,14 @@
 
                 byId("currentYear").textContent = new Date().getFullYear();
 
+                document.addEventListener("click", function (e) {
+                    const link = e.target.closest && e.target.closest('a[href^="tel:"], a[href^="mailto:"]');
+                    if (!link) {
+                        return;
+                    }
+                    gtag("event", link.getAttribute("href").indexOf("tel:") === 0 ? "click_to_call" : "click_email");
+                });
+
                 const headersMenu = byId("xHeadersMenu");
                 headersMenu.style.display = "none";
                 byId("hamburgerIcon").addEventListener("click", function () {
@@ -375,36 +404,44 @@
                     }
                 });
 
+                let lastTrackedChapter = null;
+
                 let allChapters = [
                     {
                         contentName: main,
                         background: "backgroundMain.png",
-                        pageHash: ""
+                        pageHash: "",
+                        title: "Free Estimate"
                     },
                     {
                         contentName: drainContentTable,
                         background: "backgroundDrain.png",
-                        pageHash: "drain"
+                        pageHash: "drain",
+                        title: "Drain"
                     },
                     {
                         contentName: waterServiceContentTable,
                         background: "backgroundDrain.png",
-                        pageHash: "water-service"
+                        pageHash: "water-service",
+                        title: "Water Service"
                     },
                     {
                         contentName: waterProofingContentTable,
                         background: "backgroundDrain.png",
-                        pageHash: "water-proofing"
+                        pageHash: "water-proofing",
+                        title: "Waterproofing"
                     },
                     {
                         contentName: emergencyPlumbingContentTable,
                         background: "backgroundDrain.png",
-                        pageHash: "emergency-plumbing"
+                        pageHash: "emergency-plumbing",
+                        title: "Emergency Plumbing"
                     },
                     {
                         contentName: promotionContentTable,
                         background: "backgroundDrain.png",
-                        pageHash: "promotion"
+                        pageHash: "promotion",
+                        title: "Promotion"
                     }
                 ];
 
@@ -450,6 +487,23 @@
                     byId(chapterName).style.display = "";
 
                     byId("background").setAttribute("src", "images/" + chapterDescription.background);
+
+                    trackPageView(chapterDescription);
+                }
+
+                // The hash we set triggers hashchange and re-enters here, so only report a section once per change.
+                function trackPageView(chapter) {
+                    if (lastTrackedChapter === chapter.contentName) {
+                        return;
+                    }
+                    lastTrackedChapter = chapter.contentName;
+
+                    // 'set' makes later events (leads, calls, scrolls) belong to this section's virtual page too.
+                    gtag("set", {
+                        page_title: chapter.title,
+                        page_location: window.location.origin + "/" + chapter.pageHash
+                    });
+                    gtag("event", "page_view");
                 }
 
                 const sendButton = byId("btnSubmit");
@@ -487,6 +541,7 @@
                             if (msg.success) {
                                 byId("formComment").reset();
                                 showMessage("Message has been sent. We will contact you soon!", false);
+                                gtag("event", "generate_lead");
                             } else {
                                 var errors = msg.errors || [];
                                 if (msg.internalError) {
@@ -514,7 +569,6 @@
                         if (!response.ok) {
                             throw new Error("HTTP " + response.status);
                         }
-                        return response.json();
                     })
                     .then(function () {
                         console.log("PING message received")
